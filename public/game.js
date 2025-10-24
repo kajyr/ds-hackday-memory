@@ -5,18 +5,10 @@ let board = [];
 let canFlip = true;
 
 const connectionStatus = document.getElementById("connectionStatus");
-const currentTurnDisplay = document.getElementById("currentTurnDisplay");
 const gameBoardEl = document.getElementById("gameBoard");
 const playersListEl = document.getElementById("playersList");
 const playerCountEl = document.getElementById("playerCount");
 const resetButton = document.getElementById("resetButton");
-
-const suitSymbols = {
-  hearts: "♥",
-  diamonds: "♦",
-  clubs: "♣",
-  spades: "♠",
-};
 
 // Connection status
 socket.on("connect", () => {
@@ -36,7 +28,6 @@ socket.on("gameState", (data) => {
   board = data.board;
   currentTurn = data.currentTurn;
   renderBoard();
-  updateTurnDisplay();
 });
 
 // Update player list
@@ -44,6 +35,8 @@ socket.on("playerUpdate", (data) => {
   playersListEl.innerHTML = "";
   playerCountEl.textContent = data.players.length;
   currentTurn = data.currentTurn;
+
+  console.log("Updating players:", data.players);
 
   data.players.forEach((player) => {
     const playerDiv = document.createElement("div");
@@ -64,8 +57,6 @@ socket.on("playerUpdate", (data) => {
         `;
     playersListEl.appendChild(playerDiv);
   });
-
-  updateTurnDisplay();
 });
 
 // Card flipped
@@ -112,7 +103,6 @@ socket.on("noMatch", (data) => {
 // Turn change
 socket.on("turnChange", (data) => {
   currentTurn = data.currentTurn;
-  updateTurnDisplay();
 });
 
 // Game complete
@@ -129,7 +119,6 @@ socket.on("gameReset", (data) => {
   currentTurn = data.currentTurn;
   canFlip = true;
   renderBoard();
-  updateTurnDisplay();
   showMessage("Game has been reset!", "info");
 });
 
@@ -142,6 +131,7 @@ socket.on("error", (data) => {
 function renderBoard() {
   gameBoardEl.innerHTML = "";
 
+  console.log("Rendering board:", board);
   board.forEach((card) => {
     const cardEl = document.createElement("div");
     cardEl.className = `card ${card.suit}`;
@@ -156,8 +146,7 @@ function renderBoard() {
     cardEl.innerHTML = `
             <div class="card-back">🂠</div>
             <div class="card-front">
-                <div class="card-value">${card.value}</div>
-                <div class="card-suit">${suitSymbols[card.suit]}</div>
+                <img src="${card.imageUrl}" alt="${card.value}" />
             </div>
         `;
 
@@ -178,31 +167,6 @@ function renderBoard() {
 
     gameBoardEl.appendChild(cardEl);
   });
-}
-
-// Update turn display
-function updateTurnDisplay() {
-  if (!currentTurn) {
-    currentTurnDisplay.textContent = "Waiting for players...";
-    return;
-  }
-
-  if (currentTurn === playerId) {
-    currentTurnDisplay.textContent = "🎯 Your Turn!";
-    currentTurnDisplay.style.background = "rgba(76, 175, 80, 0.5)";
-    currentTurnDisplay.classList.add("bg-olive");
-    currentTurnDisplay.classList.remove("bg-cream");
-  } else {
-    const currentPlayer = Array.from(playersListEl.children).find((el) =>
-      el.classList.contains("active-turn")
-    );
-    const playerName = currentPlayer
-      ? currentPlayer.querySelector(".player-name").textContent
-      : "Another player";
-    currentTurnDisplay.textContent = `Waiting for ${playerName}...`;
-    currentTurnDisplay.classList.remove("bg-olive");
-    currentTurnDisplay.classList.add("bg-cream");
-  }
 }
 
 // Reset game

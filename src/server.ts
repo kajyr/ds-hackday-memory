@@ -14,6 +14,7 @@ interface Card {
   value: string;
   id: string;
   pairId: number;
+  imageUrl: string;
   position: number;
   isFlipped: boolean;
   isMatched: boolean;
@@ -53,25 +54,53 @@ const gameState: GameState = {
   flippedCards: [],
   matchedCards: [],
   currentTurn: null,
-  boardSize: 64, // 4x4 grid = 8 pairs
-  //boardSize: 16, // 4x4 grid = 8 pairs
+  //boardSize: 36, // 6x6 grid = 18 pairs
+  boardSize: 16, // 4x4 grid = 8 pairs
 };
 
 // Initialize board with pairs of cards
 function initializeBoard(): void {
-  const suits = ["hearts", "diamonds", "clubs", "spades"];
-  const values = ["A", "2", "3", "4", "5", "6", "7", "8"];
+  const imageNames = [
+    "bat",
+    "broom",
+    "cat",
+    "caulderon",
+    "ghost",
+    "hat",
+    "house",
+    "moon",
+    "owl",
+    "pumpkin",
+    "spider",
+    "sweet",
+    "tomb",
+    "web",
+    "witch",
+    "zombie",
+  ];
   const cards: Omit<Card, "position" | "isFlipped" | "isMatched">[] = [];
 
-  // Create pairs of cards (8 unique cards, 2 of each)
+  // Create pairs of cards (16 unique cards, 2 of each)
   for (let i = 0; i < gameState.boardSize / 2; i++) {
-    const suit = suits[i % suits.length];
-    const value = values[i % values.length];
-    const cardId = `${value}-${suit}`;
+    const imageName = imageNames[i];
+    const imageUrl = `/images/${imageName}.png`;
+    const cardId = `card-${i}`;
 
     // Add two cards with the same value (pair)
-    cards.push({ suit, value, id: cardId, pairId: i });
-    cards.push({ suit, value, id: cardId, pairId: i });
+    cards.push({
+      suit: imageName,
+      value: imageName,
+      id: cardId,
+      pairId: i,
+      imageUrl,
+    });
+    cards.push({
+      suit: imageName,
+      value: imageName,
+      id: cardId,
+      pairId: i,
+      imageUrl,
+    });
   }
 
   // Shuffle cards
@@ -223,6 +252,8 @@ io.on("connection", (socket: Socket) => {
           const currentIndex = playerIds.indexOf(gameState.currentTurn!);
           const nextIndex = (currentIndex + 1) % playerIds.length;
           gameState.currentTurn = playerIds[nextIndex];
+
+          console.log("no match", gameState);
 
           io.emit("turnChange", {
             currentTurn: gameState.currentTurn,

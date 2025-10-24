@@ -132,10 +132,6 @@
   margin-bottom: 10px;
 }
 
-.player.current-player {
-  @apply bg-olive border-forest border;
-}
-
 .player.active-turn {
   animation: turnPulse 1.5s ease-in-out infinite;
 }
@@ -331,9 +327,8 @@
   margin-bottom: 10px;
 }
 
-.player.current-player {
-  background: rgba(76, 175, 80, 0.3);
-  border: 2px solid #4caf50;
+.player.current-player.active-turn {
+  @apply bg-olive border-forest border;
 }
 
 .player.active-turn {
