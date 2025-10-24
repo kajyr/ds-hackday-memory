@@ -91,7 +91,7 @@ function initializeBoard(): void {
     "bat",
     "broom",
     "cat",
-    "caulderon",
+    "cauldron",
     "ghost",
     "hat",
     "house",
@@ -288,8 +288,6 @@ io.on("connection", (socket: Socket) => {
           const currentIndex = playerIds.indexOf(gameState.currentTurn!);
           const nextIndex = (currentIndex + 1) % playerIds.length;
           gameState.currentTurn = playerIds[nextIndex];
-
-          console.log("no match", gameState);
 
           io.emit("turnChange", {
             currentTurn: gameState.currentTurn,

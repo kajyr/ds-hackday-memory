@@ -10,6 +10,7 @@ A real-time multiplayer memory matching game built with Node.js, Express, Socket
 - 🏆 Score tracking
 - 🔄 Turn-based gameplay
 - ⚡ Built with React + TypeScript + Vite
+- 🖥️ **NEW**: Terminal CLI client with ncurses-like interface
 
 ## Installation
 
@@ -67,7 +68,8 @@ The board size must be:
 
 - **Backend**: Node.js, Express 5.x, TypeScript
 - **Real-time**: Socket.IO
-- **Frontend**: React 19, TypeScript
+- **Frontend (Web)**: React 19, TypeScript
+- **Frontend (CLI)**: Blessed (ncurses-like terminal UI)
 - **Build Tool**: Vite 7
 - **Styling**: Tailwind CSS v4
 
@@ -91,6 +93,10 @@ npm run watch
 hackday/
 ├── src/
 │   ├── server.ts              # TypeScript server with Socket.IO
+│   ├── cli/                   # Terminal CLI client
+│   │   ├── client.ts          # Blessed-based CLI interface
+│   │   ├── types.ts           # TypeScript interfaces
+│   │   └── README.md          # CLI documentation
 │   └── client/
 │       ├── App.tsx            # Main React component
 │       ├── main.tsx           # React entry point
