@@ -12,7 +12,7 @@ A real-time multiplayer memory matching game built with Node.js, Express, Socket
 - ⚡ Built with React + TypeScript + Vite
 - 🖥️ **NEW**: Terminal CLI client with ncurses-like interface
 
-![](docs/demo.gif.gif)
+![demo](./docs/demo.gif)
 
 ## Installation
 
