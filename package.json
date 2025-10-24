@@ -6,6 +6,9 @@
   "scripts": {
     "build": "npx vite build",
     "start": "ts-node src/server.ts",
+    "start:4x4": "ts-node src/server.ts 4",
+    "start:6x6": "ts-node src/server.ts 6",
+    "start:8x8": "ts-node src/server.ts 8",
     "watch": "npx vite",
     "dev": "npm start && npm run watch"
   },

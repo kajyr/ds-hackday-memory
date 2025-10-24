@@ -2,15 +2,16 @@
 
 ## Project Overview
 
-This is a real-time multiplayer memory matching game built with Node.js, Express, and Socket.IO. Players take turns flipping cards to find matching pairs, competing for the highest score in real-time.
+This is a real-time multiplayer memory matching game built with Node.js, Express, Socket.IO, React, and TypeScript. Players take turns flipping cards to find matching pairs, competing for the highest score in real-time.
 
 ## Technology Stack
 
-- **Backend**: Node.js with Express 5.x and TypeScript
-- **Real-time Communication**: Socket.IO for WebSocket connections
-- **Frontend**: Vanilla JavaScript, HTML5, CSS3
+- **Backend**: Node.js with Express 5.x and TypeScript 5.9.3
+- **Real-time Communication**: Socket.IO 4.8.1 for WebSocket connections
+- **Frontend**: React 19.2.0 with TypeScript
+- **Build Tool**: Vite 7.1.12 with @vitejs/plugin-react 5.1.0
+- **Styling**: Tailwind CSS v4.1.16 with @tailwindcss/vite plugin
 - **Server**: HTTP server with Socket.IO integration
-- **Styling**: Tailwind CSS v4
 
 ## Code Style and Conventions
 
@@ -33,41 +34,61 @@ This is a real-time multiplayer memory matching game built with Node.js, Express
 - Always handle errors in WebSocket event handlers
 - Use meaningful event names for Socket.IO (e.g., `flipCard`, `matchFound`, `turnChange`)
 
-### Frontend
+### Frontend (React + TypeScript)
 
-- Use vanilla JavaScript (no frameworks)
+- Use React functional components with hooks
+- Use TypeScript for all client-side code
+- Define interfaces for props and state
+- Use `useState`, `useEffect`, `useCallback`, `useRef` hooks appropriately
+- Avoid putting socket or callback dependencies in useEffect unless necessary
+- Use refs for values that shouldn't trigger re-renders (like socket instances)
 - Handle all WebSocket events with proper error handling
 - Provide user feedback for all actions (notifications, visual updates)
+- Keep components modular and reusable
 
 ### CSS
 
 - Use Tailwind CSS utility classes for all styling
 - Use Tailwind's built-in responsive classes (sm:, md:, lg:, xl:)
-- Leverage Tailwind's color palette and spacing system
-- Use flexbox/grid utility classes for layouts (grid grid-cols-4 for card board)
+- Leverage Tailwind's custom theme colors: cream (#FEFAE0), caramel (#DDA15E), dark-caramel (#BC6C25), olive (#606C38), forest (#283618)
+- Use flexbox/grid utility classes for layouts
+- Use dynamic grid columns with inline styles when needed (e.g., `style={{ gridTemplateColumns: 'repeat(N, 1fr)' }}`)
 - Add smooth transitions with Tailwind transition classes
 - Use Tailwind's backdrop-blur and opacity utilities for glassmorphism effects
-- Custom animations can be added in a `<style>` block when needed
-- Build CSS with `npm run build:css` or watch with `npm run watch:css`
+- Custom animations defined in `src/client/style.css` (flipCard, matchPulse, turnPulse, slideIn)
+- Cards use `aspect-ratio: 1` to maintain square shape
+- Build CSS automatically with Vite's @tailwindcss/vite plugin
 
 ## Game Logic
 
 ### Memory Game Rules
 
-- 4x4 grid with 16 cards (8 matching pairs)
+- Configurable NxN grid (4x4, 6x6, 8x8, or any perfect square)
+- Board size passed as command-line argument: `npm start -- N` or use predefined scripts
 - Players take turns flipping two cards
-- If cards match, player scores a point and continues their turn
+- If cards match (same image), player scores a point and continues their turn
 - If cards don't match, they flip back and turn passes to next player
 - Game ends when all pairs are found
 - Player with most matches wins
 
 ### Card Management
 
-- 8 unique cards with 2 of each (pairs)
-- Cards identified by suit (hearts, diamonds, clubs, spades) and value (A, 2-8)
-- Each card has a `pairId` to identify matching cards
+- 16 unique Halloween-themed images (bat, broom, cat, cauldron, ghost, hat, house, moon, owl, pumpkin, spider, sweet, tomb, web, witch, zombie)
+- Cards automatically reuse images if board requires more pairs than available images
+- **Matching logic**: Cards match based on their image (suit/value), NOT on pairId
+- This allows any two cards with the same image to match, even if from different pair generations
+- Each card has: `suit`, `value`, `id`, `pairId`, `imageUrl`, `position`, `isFlipped`, `isMatched`
 - Track card states: `isFlipped`, `isMatched`, `position`
-- Shuffle board on initialization
+- Shuffle board on initialization using Fisher-Yates algorithm
+
+### Board Size Configuration
+
+- Board size must be a perfect square (4, 16, 36, 64, 100, etc.)
+- Board size must be even (to create pairs)
+- Validation function `getValidBoardSize()` enforces these rules
+- Command-line usage: `npm start -- 4` for 4x4, `npm start -- 6` for 6x6, etc.
+- Predefined scripts: `npm run start:4x4`, `npm run start:6x6`, `npm run start:8x8`
+- Grid columns calculated dynamically: `gridSize = Math.sqrt(board.length)`
 
 ### Player Management
 
@@ -119,15 +140,28 @@ This is a real-time multiplayer memory matching game built with Node.js, Express
 
 - `src/server.ts` - Main server file with Express and Socket.IO setup (TypeScript)
 - `dist/server.js` - Compiled JavaScript from TypeScript
-- `server.js` - Legacy JavaScript version (kept for backwards compatibility)
-- `public/index.html` - Single-page application HTML
-- `public/game.js` - Client-side game logic
-- `public/style.css` - Compiled Tailwind CSS
-- `src/style.css` - Tailwind CSS source file
-- `tsconfig.json` - TypeScript configuration
-- `tailwind.config.js` - Tailwind CSS configuration
+- `src/client/` - React application source
+  - `App.tsx` - Main React component with Socket.IO connection
+  - `main.tsx` - React entry point (no StrictMode to prevent double socket connections)
+  - `index.html` - HTML template for Vite
+  - `style.css` - Tailwind CSS source with custom animations
+  - `types/index.ts` - TypeScript interfaces (Card, Player, MessageType)
+  - `components/` - React components
+    - `Card.tsx` - Individual card component
+    - `GameBoard.tsx` - Board grid with dynamic columns
+    - `PlayerList.tsx` - Players list with scores and turn indicator
+    - `Message.tsx` - Toast notification component
+- `public/` - Built static files served by Express
+  - `index.html` - Built HTML
+  - `images/` - Halloween card images (16 PNGs)
+  - `assets/` - Built JS & CSS from Vite
+- `tsconfig.json` - TypeScript config for server (excludes src/client)
+- `tsconfig.client.json` - TypeScript config for React client
+- `tsconfig.node.json` - TypeScript config for Vite
+- `vite.config.ts` - Vite configuration with React and Tailwind plugins
 - `package.json` - Dependencies and scripts
 - `.github/copilot-instructions.md` - This file
+- `README.md` - Project documentation
 
 ## When Adding Features
 
@@ -143,19 +177,35 @@ This is a real-time multiplayer memory matching game built with Node.js, Express
 
 ### Adding a New Card Action
 
-1. Add event handler in `server.js` with `socket.on('eventName', ...)`
+1. Add event handler in `src/server.ts` with `socket.on('eventName', ...)`
 2. Validate player turn and game state
 3. Update game state as needed
 4. Emit response to client(s) with `io.emit()` or `socket.emit()`
-5. Add event listener in client JavaScript
+5. Add event listener in `src/client/App.tsx` inside the useEffect
 6. Update UI to reflect the action with animations
+7. Rebuild with `npm run build`
 
 ### Modifying Board Size
 
-1. Update `gameState.boardSize` (must be even number)
-2. Adjust card pairs generation logic
-3. Update CSS grid-template-columns in `.board`
-4. Test with new board dimensions
+1. Change default in `src/server.ts` or pass command-line argument
+2. Board size validation happens automatically via `getValidBoardSize()`
+3. Images are reused automatically if needed (modulo operation)
+4. Grid columns calculated automatically in `GameBoard.tsx`
+5. Cards maintain square aspect ratio via CSS `aspect-ratio: 1`
+
+### Adding New Images
+
+1. Add PNG files to `public/images/` directory
+2. Add image names to `imageNames` array in `initializeBoard()` function
+3. Images will be used in order, cycling if board needs more pairs
+
+### Fixing Socket.IO Connection Issues
+
+1. Ensure useEffect in `App.tsx` has minimal dependencies (ideally empty array `[]`)
+2. Remove `React.StrictMode` in `main.tsx` to prevent double mounting
+3. Use `socketRef.current` instead of state for values that shouldn't trigger re-renders
+4. Always include cleanup function: `return () => socket.close();`
+5. Check server logs for repeated connect/disconnect patterns
 
 ### Adding Power-ups or Special Cards
 
@@ -165,13 +215,41 @@ This is a real-time multiplayer memory matching game built with Node.js, Express
 4. Emit special events for power-up usage
 5. Update scoring/turn logic as needed
 
-### Modifying Turn Logic
+## Build and Development
 
-1. Update turn validation in `flipCard` handler
-2. Modify turn rotation logic in no-match scenario
-3. Consider bonus turns for matches (already implemented)
-4. Update `turnChange` event broadcasting
-5. Update client turn display logic
+### Building the Project
+
+```bash
+# Build both TypeScript server and React client
+npm run build
+
+# Start server with default 4x4 board
+npm start
+
+# Start with specific board size
+npm start -- 6          # 6x6 board
+npm run start:4x4       # 4x4 board
+npm run start:6x6       # 6x6 board
+npm run start:8x8       # 8x8 board
+```
+
+### Development Workflow
+
+1. Make changes to `src/server.ts` or `src/client/**`
+2. Run `npm run build` to compile TypeScript and build React app
+3. Server: TypeScript compiles to `dist/server.js`
+4. Client: Vite builds to `public/index.html` and `public/assets/`
+5. Start server with `npm start` or `npm run start:NxN`
+6. Access game at http://localhost:3000
+
+### Key npm Scripts
+
+- `npm run build` - Build both server (tsc) and client (vite)
+- `npm start` - Run TypeScript server with ts-node
+- `npm run start:4x4` - Start with 4x4 board
+- `npm run start:6x6` - Start with 6x6 board
+- `npm run start:8x8` - Start with 8x8 board
+- `npm run watch` - Vite dev server for client hot reload
 
 ## Performance Considerations
 
@@ -201,142 +279,4 @@ This is a real-time multiplayer memory matching game built with Node.js, Express
 - Responsive design for mobile and desktop
 - Accessibility: Ensure keyboard navigation works
 
-## Technology Stack
-
-- **Backend**: Node.js with Express 5.x
-- **Real-time Communication**: Socket.IO for WebSocket connections
-- **Frontend**: Vanilla JavaScript, HTML5, CSS3
-- **Server**: HTTP server with Socket.IO integration
-
-## Code Style and Conventions
-
-### JavaScript
-
-- Use modern ES6+ syntax (const/let, arrow functions, template literals)
-- Use async/await for asynchronous operations
-- Prefer descriptive variable names (e.g., `cardsRemaining`, `playerHand`)
-- Use camelCase for variables and functions
-- Add comments for complex game logic
-
-### Node.js/Express
-
-- Use `require()` for module imports (CommonJS)
-- Separate concerns: routes, game logic, and WebSocket handlers
-- Always handle errors in WebSocket event handlers
-- Use meaningful event names for Socket.IO (e.g., `drawCard`, `gameReset`)
-
-### Frontend
-
-- Keep JavaScript in inline `<script>` tags for simplicity
-- Use vanilla JavaScript (no frameworks)
-- Handle all WebSocket events with proper error handling
-- Provide user feedback for all actions (notifications, visual updates)
-
-### CSS
-
-- Use CSS custom properties for theming when beneficial
-- Implement responsive design with media queries
-- Use flexbox/grid for layouts
-- Add smooth transitions and animations for better UX
-- Use rgba colors with backdrop-filter for glassmorphism effects
-- Use Tailwind CSS utility classes for rapid styling
-
-## Game Logic
-
-### Deck Management
-
-- Standard 52-card deck (4 suits: hearts, diamonds, clubs, spades)
-- 13 values per suit: A, 2-10, J, Q, K
-- Shuffle deck on initialization and reset
-- Track cards drawn to prevent exceeding deck size
-
-### Player Management
-
-- Auto-assign player names on connection (Player 1, Player 2, etc.)
-- Track each player's hand (array of card objects)
-- Broadcast player updates to all connected clients
-- Clean up player data on disconnect
-
-### WebSocket Events
-
-**Server emits:**
-
-- `gameState` - Initial state when player connects
-- `playerUpdate` - When player list changes
-- `cardDrawn` - When a card is successfully drawn
-- `deckEmpty` - When no cards remain
-- `gameReset` - When game is reset
-
-**Client emits:**
-
-- `drawCard` - Request to draw a card
-- `resetGame` - Request to reset the game
-
-## Architecture Patterns
-
-- Use a centralized `gameState` object to manage game data
-- Emit events to specific clients (`socket.emit`) or broadcast (`io.emit`)
-- Initialize game state on server start
-- Maintain synchronization between server state and client UI
-
-## Best Practices
-
-- Always validate game state before processing player actions
-- Prevent drawing cards when deck is empty
-- Provide clear visual feedback for all user interactions
-- Handle edge cases (disconnections, rapid clicking, etc.)
-- Keep the UI responsive and animated
-- Test multiplayer functionality with multiple browser windows
-
-## File Structure
-
-- `server.js` - Main server file with Express and Socket.IO setup
-- `public/index.html` - Single-page application with embedded CSS and JS
-- `package.json` - Dependencies and scripts
-
-## When Adding Features
-
-- Consider multiplayer implications (synchronize state across clients)
-- Add appropriate WebSocket events for new actions
-- Update both server and client code
-- Provide visual feedback in the UI
-- Test with multiple connected clients
-- Document any new game rules or mechanics
-
-## Common Tasks
-
-### Adding a New Card Action
-
-1. Add event handler in `server.js` with `socket.on('eventName', ...)`
-2. Update game state as needed
-3. Emit response to client(s)
-4. Add event listener in client JavaScript
-5. Update UI to reflect the action
-
-### Adding a New UI Element
-
-1. Add HTML structure
-2. Style with CSS (maintain consistent design language)
-3. Wire up JavaScript event handlers
-4. Connect to WebSocket events if needed
-
-### Modifying Game Rules
-
-1. Update `gameState` structure if needed
-2. Modify server logic in event handlers
-3. Update client-side rendering logic
-4. Ensure all clients receive updates via `io.emit()`
-
 ## Performance Considerations
-
-- Minimize data sent over WebSocket (only send necessary information)
-- Avoid storing full card history if not needed
-- Use efficient data structures for player lookup
-- Throttle rapid user actions if necessary
-
-## Security Notes
-
-- Validate all client inputs on the server
-- Don't trust client-side game state
-- Server is the source of truth for game state
-- Consider adding rate limiting for actions in production

@@ -47,6 +47,34 @@ app.get("/", (req: Request, res: Response) => {
   res.sendFile(path.join(__dirname, "..", "public", "index.html"));
 });
 
+// Validate and set board size (must be a perfect square and even for pairs)
+function getValidBoardSize(size: number): number {
+  const sqrt = Math.sqrt(size);
+  if (!Number.isInteger(sqrt)) {
+    throw new Error(
+      "Board size must be a perfect square (4, 16, 36, 64, etc.)"
+    );
+  }
+  if (size % 2 !== 0) {
+    throw new Error("Board size must be even to create pairs");
+  }
+  return size;
+}
+
+// Get board side length from command line argument or use default
+// Usage: npm start -- 4 (for 4x4 grid)
+//        npm start -- 6 (for 6x6 grid)
+//        npm start -- 8 (for 8x8 grid)
+const args = process.argv.slice(2);
+const sideLength = args.length > 0 ? parseInt(args[0], 10) : 4; // Default to 4x4
+const boardSize = sideLength * sideLength;
+
+console.log(
+  `Starting game with ${sideLength}x${sideLength} board (${boardSize} cards, ${
+    boardSize / 2
+  } pairs)`
+);
+
 // Game state
 const gameState: GameState = {
   players: {},
@@ -54,8 +82,7 @@ const gameState: GameState = {
   flippedCards: [],
   matchedCards: [],
   currentTurn: null,
-  //boardSize: 36, // 6x6 grid = 18 pairs
-  boardSize: 16, // 4x4 grid = 8 pairs
+  boardSize: getValidBoardSize(boardSize),
 };
 
 // Initialize board with pairs of cards
@@ -79,10 +106,17 @@ function initializeBoard(): void {
     "zombie",
   ];
   const cards: Omit<Card, "position" | "isFlipped" | "isMatched">[] = [];
+  const pairsNeeded = gameState.boardSize / 2;
 
-  // Create pairs of cards (16 unique cards, 2 of each)
-  for (let i = 0; i < gameState.boardSize / 2; i++) {
-    const imageName = imageNames[i];
+  console.log(
+    `Creating ${pairsNeeded} pairs from ${imageNames.length} available images`
+  );
+
+  // Create pairs of cards, reusing images if we need more pairs than available images
+  for (let i = 0; i < pairsNeeded; i++) {
+    // Use modulo to cycle through images if we need more pairs than available
+    const imageIndex = i % imageNames.length;
+    const imageName = imageNames[imageIndex];
     const imageUrl = `/images/${imageName}.png`;
     const cardId = `card-${i}`;
 
@@ -199,7 +233,9 @@ io.on("connection", (socket: Socket) => {
       const card1 = gameState.board[pos1];
       const card2 = gameState.board[pos2];
 
-      if (card1.pairId === card2.pairId) {
+      // Match if the images are the same (suit/value), not just pairId
+      // This allows reused images to match even if they have different pairIds
+      if (card1.suit === card2.suit && card1.value === card2.value) {
         // Match found!
         setTimeout(() => {
           card1.isMatched = true;

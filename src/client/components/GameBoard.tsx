@@ -15,9 +15,23 @@ export const GameBoard: React.FC<GameBoardProps> = ({
   isCurrentPlayerTurn,
   onFlip,
 }) => {
+  // Calculate grid size dynamically based on board length
+  const gridSize = Math.sqrt(board.length);
+  const isValidSquare = Number.isInteger(gridSize);
+
+  if (!isValidSquare) {
+    console.error("Board size must be a perfect square!");
+    return (
+      <div className="text-red-500">Error: Invalid board configuration</div>
+    );
+  }
+
   return (
     <div
-      className="grid grid-cols-4 gap-4 max-w-[600px] mx-auto"
+      className="grid gap-4 max-w-[600px] mx-auto"
+      style={{
+        gridTemplateColumns: `repeat(${gridSize}, 1fr)`,
+      }}
       id="gameBoard"
     >
       {board.map((card) => (
