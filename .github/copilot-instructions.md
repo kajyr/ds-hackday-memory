@@ -6,20 +6,25 @@ This is a real-time multiplayer memory matching game built with Node.js, Express
 
 ## Technology Stack
 
-- **Backend**: Node.js with Express 5.x
+- **Backend**: Node.js with Express 5.x and TypeScript
 - **Real-time Communication**: Socket.IO for WebSocket connections
 - **Frontend**: Vanilla JavaScript, HTML5, CSS3
 - **Server**: HTTP server with Socket.IO integration
+- **Styling**: Tailwind CSS v4
 
 ## Code Style and Conventions
 
-### JavaScript
+### TypeScript (Server)
 
+- Use TypeScript for all server-side code
+- Define interfaces for all data structures (Card, Player, GameState, etc.)
+- Use strict type checking
 - Use modern ES6+ syntax (const/let, arrow functions, template literals)
 - Use async/await for asynchronous operations
 - Prefer descriptive variable names (e.g., `flippedCards`, `matchedCards`, `currentTurn`)
 - Use camelCase for variables and functions
 - Add comments for complex game logic
+- Compile TypeScript with `npm run build` before running
 
 ### Node.js/Express
 
@@ -30,18 +35,20 @@ This is a real-time multiplayer memory matching game built with Node.js, Express
 
 ### Frontend
 
-- Keep JavaScript in inline `<script>` tags for simplicity
 - Use vanilla JavaScript (no frameworks)
 - Handle all WebSocket events with proper error handling
 - Provide user feedback for all actions (notifications, visual updates)
 
 ### CSS
 
-- Use CSS custom properties for theming when beneficial
-- Implement responsive design with media queries
-- Use flexbox/grid for layouts (4x4 grid for card board)
-- Add smooth transitions and animations for better UX (card flips, matches)
-- Use rgba colors with backdrop-filter for glassmorphism effects
+- Use Tailwind CSS utility classes for all styling
+- Use Tailwind's built-in responsive classes (sm:, md:, lg:, xl:)
+- Leverage Tailwind's color palette and spacing system
+- Use flexbox/grid utility classes for layouts (grid grid-cols-4 for card board)
+- Add smooth transitions with Tailwind transition classes
+- Use Tailwind's backdrop-blur and opacity utilities for glassmorphism effects
+- Custom animations can be added in a `<style>` block when needed
+- Build CSS with `npm run build:css` or watch with `npm run watch:css`
 
 ## Game Logic
 
@@ -110,8 +117,15 @@ This is a real-time multiplayer memory matching game built with Node.js, Express
 
 ## File Structure
 
-- `server.js` - Main server file with Express and Socket.IO setup
-- `public/index.html` - Single-page application with embedded CSS and JS
+- `src/server.ts` - Main server file with Express and Socket.IO setup (TypeScript)
+- `dist/server.js` - Compiled JavaScript from TypeScript
+- `server.js` - Legacy JavaScript version (kept for backwards compatibility)
+- `public/index.html` - Single-page application HTML
+- `public/game.js` - Client-side game logic
+- `public/style.css` - Compiled Tailwind CSS
+- `src/style.css` - Tailwind CSS source file
+- `tsconfig.json` - TypeScript configuration
+- `tailwind.config.js` - Tailwind CSS configuration
 - `package.json` - Dependencies and scripts
 - `.github/copilot-instructions.md` - This file
 

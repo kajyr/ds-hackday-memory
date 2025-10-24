@@ -4,7 +4,10 @@
   "description": "",
   "main": "index.js",
   "scripts": {
+    "build:css": "npx @tailwindcss/cli -i ./src/style.css -o ./public/style.css --minify",
+    "watch:css": "npx @tailwindcss/cli -i ./src/style.css -o ./public/style.css --watch",
     "start": "node server.js",
+    "dev": "npm run watch:css & npm run start",
     "test": "echo \"Error: no test specified\" && exit 1"
   },
   "keywords": [],
@@ -13,5 +16,9 @@
   "dependencies": {
     "express": "^5.1.0",
     "socket.io": "^4.8.1"
+  },
+  "devDependencies": {
+    "@tailwindcss/cli": "^4.1.16",
+    "tailwindcss": "^4.1.16"
   }
 }
