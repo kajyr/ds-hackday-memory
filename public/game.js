@@ -190,6 +190,8 @@ function updateTurnDisplay() {
   if (currentTurn === playerId) {
     currentTurnDisplay.textContent = "🎯 Your Turn!";
     currentTurnDisplay.style.background = "rgba(76, 175, 80, 0.5)";
+    currentTurnDisplay.classList.add("bg-olive");
+    currentTurnDisplay.classList.remove("bg-cream");
   } else {
     const currentPlayer = Array.from(playersListEl.children).find((el) =>
       el.classList.contains("active-turn")
@@ -198,7 +200,8 @@ function updateTurnDisplay() {
       ? currentPlayer.querySelector(".player-name").textContent
       : "Another player";
     currentTurnDisplay.textContent = `Waiting for ${playerName}...`;
-    currentTurnDisplay.style.background = "rgba(255, 255, 255, 0.2)";
+    currentTurnDisplay.classList.remove("bg-olive");
+    currentTurnDisplay.classList.add("bg-cream");
   }
 }
 

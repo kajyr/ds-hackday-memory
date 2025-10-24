@@ -1,36 +1,67 @@
-const express = require("express");
-const path = require("path");
-const http = require("http");
-const { Server } = require("socket.io");
+import express, { Request, Response } from "express";
+import path from "path";
+import { createServer } from "http";
+import { Server, Socket } from "socket.io";
 
 const app = express();
-const server = http.createServer(app);
+const server = createServer(app);
 const io = new Server(server);
 const PORT = 3000;
+
+// Type definitions
+interface Card {
+  suit: string;
+  value: string;
+  id: string;
+  pairId: number;
+  position: number;
+  isFlipped: boolean;
+  isMatched: boolean;
+}
+
+interface Player {
+  id: string;
+  name: string;
+  score: number;
+}
+
+interface GameState {
+  players: Record<string, Player>;
+  board: Card[];
+  flippedCards: number[];
+  matchedCards: number[];
+  currentTurn: string | null;
+  boardSize: number;
+}
+
+interface FlipCardData {
+  position: number;
+}
 
 // Serve static files from the 'public' directory
 app.use(express.static("public"));
 
 // Route for the home page
-app.get("/", (req, res) => {
-  res.sendFile(path.join(__dirname, "public", "index.html"));
+app.get("/", (req: Request, res: Response) => {
+  res.sendFile(path.join(__dirname, "..", "public", "index.html"));
 });
 
 // Game state
-const gameState = {
+const gameState: GameState = {
   players: {},
   board: [],
   flippedCards: [],
   matchedCards: [],
   currentTurn: null,
-  boardSize: 16, // 4x4 grid = 8 pairs
+  boardSize: 64, // 4x4 grid = 8 pairs
+  //boardSize: 16, // 4x4 grid = 8 pairs
 };
 
 // Initialize board with pairs of cards
-function initializeBoard() {
+function initializeBoard(): void {
   const suits = ["hearts", "diamonds", "clubs", "spades"];
   const values = ["A", "2", "3", "4", "5", "6", "7", "8"];
-  const cards = [];
+  const cards: Omit<Card, "position" | "isFlipped" | "isMatched">[] = [];
 
   // Create pairs of cards (8 unique cards, 2 of each)
   for (let i = 0; i < gameState.boardSize / 2; i++) {
@@ -64,7 +95,7 @@ function initializeBoard() {
 initializeBoard();
 
 // WebSocket connection handling
-io.on("connection", (socket) => {
+io.on("connection", (socket: Socket) => {
   console.log(`Player connected: ${socket.id}`);
 
   // Add player to game
@@ -97,7 +128,7 @@ io.on("connection", (socket) => {
   });
 
   // Handle card flip
-  socket.on("flipCard", (data) => {
+  socket.on("flipCard", (data: FlipCardData) => {
     const { position } = data;
 
     // Validate it's the player's turn
@@ -189,7 +220,7 @@ io.on("connection", (socket) => {
 
           // Switch turn to next player
           const playerIds = Object.keys(gameState.players);
-          const currentIndex = playerIds.indexOf(gameState.currentTurn);
+          const currentIndex = playerIds.indexOf(gameState.currentTurn!);
           const nextIndex = (currentIndex + 1) % playerIds.length;
           gameState.currentTurn = playerIds[nextIndex];
 

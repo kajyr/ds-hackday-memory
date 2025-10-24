@@ -2,23 +2,28 @@
   "name": "hackday",
   "version": "1.0.0",
   "description": "",
-  "main": "index.js",
+  "main": "src/server.ts",
   "scripts": {
+    "build": "tsc",
     "build:css": "npx @tailwindcss/cli -i ./src/style.css -o ./public/style.css --minify",
     "watch:css": "npx @tailwindcss/cli -i ./src/style.css -o ./public/style.css --watch",
-    "start": "node server.js",
-    "dev": "npm run watch:css & npm run start",
-    "test": "echo \"Error: no test specified\" && exit 1"
+    "start": "ts-node src/server.ts",
+    "dev": "npm run build && npm run watch:css & npm run start",
+    "dev:js": "npm run watch:css & npm run start"
   },
   "keywords": [],
   "author": "",
   "license": "ISC",
   "dependencies": {
     "express": "^5.1.0",
-    "socket.io": "^4.8.1"
+    "socket.io": "^4.8.1",
+    "ts-node": "^10.9.2"
   },
   "devDependencies": {
     "@tailwindcss/cli": "^4.1.16",
-    "tailwindcss": "^4.1.16"
+    "@types/express": "^5.0.4",
+    "@types/node": "^24.9.1",
+    "tailwindcss": "^4.1.16",
+    "typescript": "^5.9.3"
   }
 }

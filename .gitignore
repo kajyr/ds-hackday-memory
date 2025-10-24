@@ -1,2 +1,4 @@
 node_modules
 public/*.css
+.DS_Store
+.env
