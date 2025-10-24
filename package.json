@@ -4,26 +4,34 @@
   "description": "",
   "main": "src/server.ts",
   "scripts": {
-    "build": "tsc",
-    "build:css": "npx @tailwindcss/cli -i ./src/style.css -o ./public/style.css --minify",
-    "watch:css": "npx @tailwindcss/cli -i ./src/style.css -o ./public/style.css --watch",
+    "build": "npx vite build",
     "start": "ts-node src/server.ts",
-    "dev": "npm run build && npm run watch:css & npm run start",
-    "dev:js": "npm run watch:css & npm run start"
+    "watch": "npx vite",
+    "dev": "npm start && npm run watch"
   },
   "keywords": [],
   "author": "",
   "license": "ISC",
   "dependencies": {
+    "@tailwindcss/postcss": "^4.1.16",
+    "@tailwindcss/vite": "^4.1.16",
     "express": "^5.1.0",
+    "react": "^19.2.0",
+    "react-dom": "^19.2.0",
     "socket.io": "^4.8.1",
+    "socket.io-client": "^4.8.1",
     "ts-node": "^10.9.2"
   },
   "devDependencies": {
     "@tailwindcss/cli": "^4.1.16",
     "@types/express": "^5.0.4",
     "@types/node": "^24.9.1",
+    "@types/react": "^19.2.2",
+    "@types/react-dom": "^19.2.2",
+    "@types/socket.io-client": "^1.4.36",
+    "@vitejs/plugin-react": "^5.1.0",
     "tailwindcss": "^4.1.16",
-    "typescript": "^5.9.3"
+    "typescript": "^5.9.3",
+    "vite": "^7.1.12"
   }
 }
