@@ -21,7 +21,7 @@
     "@tailwindcss/vite": "^4.1.16",
     "@types/blessed": "^0.1.25",
     "blessed": "^0.1.81",
-    "express": "^5.1.0",
+    "express": "^5.2.0",
     "react": "^19.2.0",
     "react-dom": "^19.2.0",
     "socket.io": "^4.8.1",
